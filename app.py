@@ -67,10 +67,11 @@ class AnimalDetectionSystem:
         if not os.path.exists(self.VIDEO_PATH):
             logger.warning(f"Video file not found: {self.VIDEO_PATH}")
         
-        # Check sound directory
+        # Check and create sound directory
         if not os.path.exists(self.SOUND_DIR):
             logger.warning(f"Sound directory not found: {self.SOUND_DIR}")
             os.makedirs(self.SOUND_DIR, exist_ok=True)
+            logger.info(f"Created sound directory: {self.SOUND_DIR}")
         
         # Check for sound files
         required_sounds = ["cow.mp3", "elephant.mp3"]
@@ -81,15 +82,29 @@ class AnimalDetectionSystem:
     
     def play_sound(self, sound_file, volume=0.7):
         """Play sound with error handling and volume control"""
+        if not self.sound_on and "manual" not in sound_file.lower():
+            logger.info("Sound is disabled, skipping playback")
+            return False
+            
         try:
             sound_path = os.path.join(self.SOUND_DIR, sound_file)
             if not os.path.exists(sound_path):
                 logger.error(f"Sound file not found: {sound_path}")
+                # Try to create a placeholder sound or use system beep
+                logger.info("Attempting to use system alert sound")
+                try:
+                    import winsound
+                    winsound.Beep(1000, 500)  # 1000Hz for 500ms
+                    return True
+                except:
+                    logger.error("No sound system available")
                 return False
             
             pygame.mixer.music.set_volume(volume)
             pygame.mixer.music.load(sound_path)
             pygame.mixer.music.play()
+            
+            logger.info(f"Started playing sound: {sound_file}")
             
             # Wait for sound to finish playing
             while pygame.mixer.music.get_busy():
@@ -103,6 +118,13 @@ class AnimalDetectionSystem:
             
         except Exception as e:
             logger.error(f"Error playing sound {sound_file}: {e}")
+            # Fallback to system beep
+            try:
+                import winsound
+                winsound.Beep(800, 300)
+                return True
+            except:
+                pass
             return False
     
     def calculate_distance(self, box_width):
@@ -143,8 +165,12 @@ class AnimalDetectionSystem:
                 logger.error(f"Failed to open video: {self.VIDEO_PATH}")
                 return
             
-            # Set video properties for better performance
-            cap.set(cv2.CAP_PROP_BUFFER_SIZE, 1)
+            # Set video properties for better performance (handle different OpenCV versions)
+            try:
+                cap.set(cv2.CAP_PROP_BUFFER_SIZE, 1)
+            except AttributeError:
+                # Fallback for older OpenCV versions
+                pass
             
             frame_count = 0
             last_action_time = 0
@@ -212,6 +238,7 @@ class AnimalDetectionSystem:
                                         action_taken += " + Manual pump"
                                     
                                     if self.sound_on:
+                                        logger.info(f"🔊 Manual sound activated for {animal_name}")
                                         sound_file = self._get_sound_file(animal_name)
                                         if sound_file:
                                             threading.Thread(
@@ -220,6 +247,14 @@ class AnimalDetectionSystem:
                                                 daemon=True
                                             ).start()
                                             action_taken += " + Manual sound"
+                                        else:
+                                            # Use system beep as fallback
+                                            try:
+                                                import winsound
+                                                winsound.Beep(1500, 200)
+                                                action_taken += " + System beep"
+                                            except:
+                                                logger.error("No sound available")
                                 
                                 # Log the detection
                                 self.log_detection(animal_name, distance, action_taken)
