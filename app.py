@@ -2,16 +2,19 @@ from ultralytics import YOLO
 import cv2
 import threading
 from flask import Flask, render_template, request
-from playsound import playsound
+import pygame
 import time
+
+# Initialize pygame mixer once at the start
+pygame.mixer.init()
 
 # Load YOLO model
 model = YOLO("yolov8n.pt")
 
-# Video file path (replace with your video file name or path)
-VIDEO_PATH = "videos/cowvid.mp4"  # make sure this path is correct
+# Video file path (local video instead of ESP32-CAM)
+VIDEO_PATH = "videos/animal_video.mp4"
 
-# Manual controls
+# Manual control flags
 pump_on = False
 sound_on = False
 
@@ -30,14 +33,25 @@ def manual_control():
         sound_on = not sound_on
     return render_template("control.html", pump=pump_on, sound=sound_on)
 
+# Play sound using pygame
+def play_sound(file_path):
+    try:
+        pygame.mixer.music.load(file_path)
+        pygame.mixer.music.play()
+        while pygame.mixer.music.get_busy():
+            time.sleep(0.1)
+    except Exception as e:
+        print(f"Error playing sound: {e}")
+
 def detect_animals():
     global pump_on, sound_on
     cap = cv2.VideoCapture(VIDEO_PATH)
     while True:
         ret, frame = cap.read()
         if not ret:
-            cap.set(cv2.CAP_PROP_POS_FRAMES, 0)  # Restart video when done
+            cap.set(cv2.CAP_PROP_POS_FRAMES, 0)  # Restart video
             continue
+
         results = model.predict(frame, conf=0.5)
 
         for r in results:
@@ -52,10 +66,13 @@ def detect_animals():
                     print(f"[ALERT] {name} detected at - {distance:.2f} cm")
 
                     if distance < 10:
+                        sound_file = None
                         if name == "cow":
-                            threading.Thread(target=playsound, args=("animal_sounds/cow.mp3",)).start()
+                            sound_file = "animal_sounds/cow.mp3"
                         elif name == "elephant":
-                            threading.Thread(target=playsound, args=("animal_sounds/elephant.mp3",)).start()
+                            sound_file = "animal_sounds/elephant.mp3"
+                        if sound_file:
+                            threading.Thread(target=play_sound, args=(sound_file,)).start()
                         print("Pump activated due to animal proximity")
                         time.sleep(3)
 
@@ -63,7 +80,7 @@ def detect_animals():
                         print("Manual Pump ON")
 
                     if sound_on:
-                        threading.Thread(target=playsound, args=("animal_sounds/cow.mp3",)).start()
+                        threading.Thread(target=play_sound, args=("animal_sounds/cow.mp3",)).start()
 
 # Start detection thread
 detect_thread = threading.Thread(target=detect_animals)
