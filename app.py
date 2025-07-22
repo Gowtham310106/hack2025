@@ -12,7 +12,7 @@ pygame.mixer.init()
 model = YOLO("yolov8n.pt")
 
 # Video file path (local video instead of ESP32-CAM)
-VIDEO_PATH = "videos/animal_video.mp4"
+VIDEO_PATH = "videos/cowvid.mp4"
 
 # Manual control flags
 pump_on = False
