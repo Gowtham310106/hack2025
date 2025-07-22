@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Animal Control Panel</title>
+    <title>Animal Detection Control Panel</title>
     <style>
         * {
             margin: 0;
@@ -12,74 +12,95 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             padding: 20px;
+            color: #e2e8f0;
         }
 
-        .control-panel {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            padding: 40px;
-            box-shadow: 
-                0 20px 40px rgba(0, 0, 0, 0.1),
-                0 0 0 1px rgba(255, 255, 255, 0.2);
-            max-width: 450px;
-            width: 100%;
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
             text-align: center;
-            animation: slideUp 0.8s ease-out;
+            margin-bottom: 40px;
         }
 
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        h2 {
-            color: #2d3748;
-            font-size: 2rem;
+        .header h1 {
+            font-size: 2.5rem;
             font-weight: 700;
-            margin-bottom: 30px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
+            background: linear-gradient(135deg, #4299e1, #63b3ed);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            margin-bottom: 10px;
         }
 
-        .control-form {
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #48bb78;
+            animation: pulse 2s infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .controls {
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 15px;
         }
 
         .control-button {
-            position: relative;
-            padding: 16px 32px;
+            padding: 16px 24px;
             font-size: 1.1rem;
             font-weight: 600;
             border: none;
             border-radius: 12px;
             cursor: pointer;
             transition: all 0.3s ease;
-            overflow: hidden;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            min-height: 60px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
         }
 
         .control-button::before {
@@ -89,7 +110,7 @@
             left: -100%;
             width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
             transition: left 0.5s;
         }
 
@@ -100,134 +121,291 @@
         .pump-button {
             background: linear-gradient(135deg, #48bb78, #38a169);
             color: white;
-            box-shadow: 0 8px 20px rgba(72, 187, 120, 0.3);
         }
 
         .pump-button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 25px rgba(72, 187, 120, 0.4);
+            box-shadow: 0 12px 25px rgba(72, 187, 120, 0.3);
         }
 
-        .pump-button.off {
+        .pump-button.active {
             background: linear-gradient(135deg, #e53e3e, #c53030);
-            box-shadow: 0 8px 20px rgba(229, 62, 62, 0.3);
-        }
-
-        .pump-button.off:hover {
-            box-shadow: 0 12px 25px rgba(229, 62, 62, 0.4);
         }
 
         .sound-button {
             background: linear-gradient(135deg, #4299e1, #3182ce);
             color: white;
-            box-shadow: 0 8px 20px rgba(66, 153, 225, 0.3);
         }
 
         .sound-button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 25px rgba(66, 153, 225, 0.4);
+            box-shadow: 0 12px 25px rgba(66, 153, 225, 0.3);
         }
 
-        .sound-button.off {
+        .sound-button.active {
             background: linear-gradient(135deg, #ed8936, #dd6b20);
-            box-shadow: 0 8px 20px rgba(237, 137, 54, 0.3);
         }
 
-        .sound-button.off:hover {
-            box-shadow: 0 12px 25px rgba(237, 137, 54, 0.4);
+        .detection-button {
+            background: linear-gradient(135deg, #805ad5, #6b46c1);
+            color: white;
         }
 
-        .control-button:active {
-            transform: translateY(0);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        .detection-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(128, 90, 213, 0.3);
         }
 
-        .status-indicator {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.8);
-            animation: pulse 2s infinite;
+        .detection-button.inactive {
+            background: linear-gradient(135deg, #718096, #4a5568);
         }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
         }
 
-        .icon {
-            font-size: 1.2rem;
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
-        @media (max-width: 480px) {
-            .control-panel {
-                padding: 30px 20px;
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4299e1;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #a0aec0;
+            margin-top: 5px;
+        }
+
+        .detection-history {
+            max-height: 300px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .detection-item {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+        }
+
+        .detection-item:last-child {
+            border-bottom: none;
+        }
+
+        .detection-time {
+            color: #4299e1;
+            font-weight: 600;
+        }
+
+        .detection-animal {
+            color: #48bb78;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .detection-action {
+            color: #ed8936;
+        }
+
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .test-button {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .test-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .error {
+            background: #e53e3e;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .refresh-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .refresh-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
             }
             
-            h2 {
-                font-size: 1.5rem;
+            .header h1 {
+                font-size: 2rem;
             }
             
-            .control-button {
-                font-size: 1rem;
-                padding: 14px 24px;
-                min-height: 50px;
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
             }
         }
     </style>
 </head>
 <body>
-    <div class="control-panel">
-        <h2>Animal Control Panel</h2>
-        <form method="post" action="/control" class="control-form">
-            <button name="pump" type="submit" class="control-button pump-button" id="pumpBtn">
-                <span class="icon">💧</span>
-                <span id="pumpText">Turn Pump ON</span>
-                <div class="status-indicator"></div>
-            </button>
-            <button name="sound" type="submit" class="control-button sound-button" id="soundBtn">
-                <span class="icon">🔊</span>
-                <span id="soundText">Turn Sound ON</span>
-                <div class="status-indicator"></div>
-            </button>
-        </form>
+    <div class="container">
+        <div class="header">
+            <h1>Animal Detection System<span class="status-indicator"></span></h1>
+            <p>Real-time monitoring and deterrent control</p>
+        </div>
+
+        {% if error %}
+        <div class="error">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="grid">
+            <!-- Control Panel -->
+            <div class="card">
+                <h2>🎮 Manual Controls</h2>
+                <form method="post" action="/control" class="controls">
+                    <button name="pump" type="submit" class="control-button pump-button {% if pump_on %}active{% endif %}">
+                        <span>💧</span>
+                        <span>{{ 'Turn Pump OFF' if pump_on else 'Turn Pump ON' }}</span>
+                    </button>
+                    
+                    <button name="sound" type="submit" class="control-button sound-button {% if sound_on %}active{% endif %}">
+                        <span>🔊</span>
+                        <span>{{ 'Turn Sound OFF' if sound_on else 'Turn Sound ON' }}</span>
+                    </button>
+                    
+                    <button name="detection" type="submit" class="control-button detection-button {% if not detection_active %}inactive{% endif %}">
+                        <span>👁️</span>
+                        <span>{{ 'Pause Detection' if detection_active else 'Resume Detection' }}</span>
+                    </button>
+                </form>
+
+                <div class="test-buttons">
+                    <button class="test-button" onclick="testSound('cow')">Test Cow Sound</button>
+                    <button class="test-button" onclick="testSound('elephant')">Test Elephant Sound</button>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="card">
+                <h2>📊 System Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-value">{{ total_detections or 0 }}</span>
+                        <div class="stat-label">Total Detections</div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ 'Active' if detection_active else 'Paused' }}</span>
+                        <div class="stat-label">Detection Status</div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ 'ON' if pump_on else 'OFF' }}</span>
+                        <div class="stat-label">Pump Status</div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ 'ON' if sound_on else 'OFF' }}</span>
+                        <div class="stat-label">Sound Status</div>
+                    </div>
+                </div>
+                
+                {% if last_detection %}
+                <div class="stat-item">
+                    <span class="stat-value">{{ last_detection }}</span>
+                    <div class="stat-label">Last Detection</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Detections -->
+        {% if recent_detections %}
+        <div class="card">
+            <h2>🦌 Recent Detections</h2>
+            <div class="detection-history">
+                {% for detection in recent_detections|reverse %}
+                <div class="detection-item">
+                    <span class="detection-time">{{ detection.timestamp[:19] }}</span> - 
+                    <span class="detection-animal">{{ detection.animal }}</span> 
+                    detected at {{ "%.1f"|format(detection.distance) }}cm
+                    <div class="detection-action">{{ detection.action }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <button class="refresh-btn" onclick="window.location.reload()">🔄 Refresh Status</button>
     </div>
 
     <script>
-        // Simulate the template variables for demonstration
-        // In your actual Flask app, these would be rendered server-side
-        let pumpState = false; // Replace with: {{ pump | lower }}
-        let soundState = false; // Replace with: {{ sound | lower }}
+        // Auto-refresh every 30 seconds
+        setTimeout(function() {
+            window.location.reload();
+        }, 30000);
 
-        function updateButtonStates() {
-            const pumpBtn = document.getElementById('pumpBtn');
-            const pumpText = document.getElementById('pumpText');
-            const soundBtn = document.getElementById('soundBtn');
-            const soundText = document.getElementById('soundText');
-
-            // Update pump button
-            if (pumpState) {
-                pumpBtn.classList.add('off');
-                pumpText.textContent = 'Turn Pump OFF';
-            } else {
-                pumpBtn.classList.remove('off');
-                pumpText.textContent = 'Turn Pump ON';
-            }
-
-            // Update sound button
-            if (soundState) {
-                soundBtn.classList.add('off');
-                soundText.textContent = 'Turn Sound OFF';
-            } else {
-                soundBtn.classList.remove('off');
-                soundText.textContent = 'Turn Sound ON';
+        // Test sound function
+        async function testSound(animal) {
+            try {
+                const response = await fetch(`/api/test-sound/${animal}`);
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    // Visual feedback
+                    const button = event.target;
+                    const originalText = button.textContent;
+                    button.textContent = 'Playing...';
+                    button.style.background = 'rgba(72, 187, 120, 0.3)';
+                    
+                    setTimeout(() => {
+                        button.textContent = originalText;
+                        button.style.background = '';
+                    }, 2000);
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                alert('Failed to play sound: ' + error.message);
             }
         }
 
-        // Initialize button states
-        updateButtonStates();
-
-        // Add click feedback
+        // Add click effects to buttons
         document.querySelectorAll('.control-button').forEach(button => {
             button.addEventListener('click', function(e) {
                 // Create ripple effect
@@ -235,7 +413,7 @@
                 ripple.style.cssText = `
                     position: absolute;
                     border-radius: 50%;
-                    background: rgba(255, 255, 255, 0.6);
+                    background: rgba(255, 255, 255, 0.5);
                     transform: scale(0);
                     animation: ripple 0.6s linear;
                     pointer-events: none;
@@ -258,7 +436,7 @@
             });
         });
 
-        // Add CSS for ripple animation
+        // Add ripple animation CSS
         const style = document.createElement('style');
         style.textContent = `
             @keyframes ripple {
@@ -269,6 +447,16 @@
             }
         `;
         document.head.appendChild(style);
+
+        // Status indicator animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const indicator = document.querySelector('.status-indicator');
+            if ({{ 'true' if detection_active else 'false' }}) {
+                indicator.style.background = '#48bb78';
+            } else {
+                indicator.style.background = '#ed8936';
+            }
+        });
     </script>
 </body>
 </html>
