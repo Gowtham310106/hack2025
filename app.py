@@ -8,8 +8,8 @@ import time
 # Load YOLO model
 model = YOLO("yolov8n.pt")
 
-# ESP32-CAM stream URL
-STREAM_URL = "http://192.168.1.10:81/stream"
+# Video file path (replace with your video file name or path)
+VIDEO_PATH = "videos/cowvid.mp4"  # make sure this path is correct
 
 # Manual controls
 pump_on = False
@@ -32,10 +32,11 @@ def manual_control():
 
 def detect_animals():
     global pump_on, sound_on
-    cap = cv2.VideoCapture(STREAM_URL)
+    cap = cv2.VideoCapture(VIDEO_PATH)
     while True:
         ret, frame = cap.read()
         if not ret:
+            cap.set(cv2.CAP_PROP_POS_FRAMES, 0)  # Restart video when done
             continue
         results = model.predict(frame, conf=0.5)
 
@@ -64,7 +65,7 @@ def detect_animals():
                     if sound_on:
                         threading.Thread(target=playsound, args=("animal_sounds/cow.mp3",)).start()
 
-# Start the detection thread
+# Start detection thread
 detect_thread = threading.Thread(target=detect_animals)
 detect_thread.daemon = True
 detect_thread.start()
